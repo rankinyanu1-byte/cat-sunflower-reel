@@ -1,0 +1,1064 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>A Little Cat &amp; A Sunflower</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(ellipse 70% 70% at 50% 45%, #1c1017 0%, #0a0609 55%, #000 100%);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #f9e7d4;
+    user-select: none;
+    touch-action: none;
+  }
+  body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #reel {
+    position: relative;
+    height: 100dvh;
+    width: calc(100dvh * 9 / 16);
+    max-width: 100vw;
+    max-height: calc(100vw * 16 / 9);
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 72% 55% at 50% 46%, rgba(92, 38, 56, 0.38) 0%, rgba(24, 10, 18, 0.55) 48%, rgba(5, 2, 5, 0.97) 100%),
+      #070306;
+    box-shadow: 0 0 90px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(232, 176, 136, 0.10);
+  }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(180deg, rgba(0,0,0,0.38) 0%, transparent 16%, transparent 72%, rgba(0,0,0,0.72) 100%),
+      radial-gradient(ellipse 80% 80% at 50% 50%, transparent 52%, rgba(0,0,0,0.55) 100%);
+  }
+
+  /* Reel chrome */
+  #topBar {
+    position: absolute;
+    top: max(14px, env(safe-area-inset-top));
+    left: 14px;
+    right: 14px;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: rgba(250, 226, 205, 0.82);
+    pointer-events: none;
+  }
+  #topBar .handle { display: flex; align-items: center; gap: 7px; }
+  #topBar .dot { width: 7px; height: 7px; border-radius: 50%; background: #e4667c; box-shadow: 0 0 10px #e4667c; }
+  .iconBtn {
+    pointer-events: auto;
+    appearance: none;
+    border: 1px solid rgba(236, 182, 142, 0.24);
+    background: rgba(20, 9, 15, 0.48);
+    color: #f6dbc4;
+    border-radius: 50%;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    font-size: 15px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .iconBtn:hover { transform: scale(1.08); background: rgba(68, 28, 42, 0.7); }
+  .iconBtn:active { transform: scale(0.92); }
+
+  #rail {
+    position: absolute;
+    right: 12px;
+    bottom: 108px;
+    z-index: 7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  #rail .iconBtn { width: 40px; height: 40px; font-size: 18px; }
+  #likeBtn.liked { color: #ff7d93; border-color: rgba(255, 125, 147, 0.6); background: rgba(160, 44, 70, 0.32); }
+  #likeBtn.pop { animation: likePop 0.5s cubic-bezier(0.2, 1.5, 0.3, 1); }
+  .railCount { margin-top: -11px; font-size: 10px; color: rgba(250, 226, 205, 0.78); }
+  @keyframes likePop {
+    0% { transform: scale(1); } 45% { transform: scale(1.35) rotate(-10deg); } 100% { transform: scale(1); }
+  }
+
+  #bottom {
+    position: absolute;
+    left: 16px;
+    right: 64px;
+    bottom: max(26px, env(safe-area-inset-bottom));
+    z-index: 6;
+    pointer-events: none;
+  }
+  #caption {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: clamp(15px, 4.2vw, 21px);
+    line-height: 1.35;
+    color: #fff0d8;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 26px rgba(226, 120, 140, 0.35);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+    min-height: 2.7em;
+  }
+  #caption.swap { opacity: 0; transform: translateY(7px); }
+  #caption .accent { color: #ff9db0; }
+  #handleLine {
+    margin-top: 8px;
+    font-size: 11px;
+    letter-spacing: 0.03em;
+    color: rgba(245, 214, 184, 0.7);
+  }
+  #progressTrack {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    z-index: 7;
+    height: 3px;
+    background: rgba(255, 225, 198, 0.16);
+    border-radius: 99px;
+    margin: 0 14px;
+    overflow: hidden;
+  }
+  #progressBar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #e4667c, #f3c17a);
+    box-shadow: 0 0 10px rgba(243, 193, 122, 0.65);
+    border-radius: 99px;
+  }
+
+  /* Magical "just for you" ending when the sunflower is received */
+  #flourish {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(ellipse 70% 50% at 50% 48%, rgba(48, 18, 30, 0.78), rgba(6, 2, 5, 0.92) 70%);
+    transition: opacity 0.6s ease;
+  }
+  #flourish.show { opacity: 1; pointer-events: auto; }
+  .flourish-heart {
+    font-size: 26px;
+    color: #ff7e96;
+    text-shadow: 0 0 18px rgba(255, 126, 150, 0.9), 0 0 40px rgba(255, 126, 150, 0.4);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.1s forwards;
+  }
+  #flourishWord {
+    margin-top: 12px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: clamp(30px, 8.5vw, 44px);
+    text-align: center;
+    padding: 0 12px;
+  }
+  #flourishWord span {
+    display: inline-block;
+    opacity: 0;
+    color: #fff0d2;
+    text-shadow: 0 0 12px rgba(247, 196, 108, 0.9), 0 0 34px rgba(228, 102, 124, 0.55);
+    animation: letterRise 0.9s cubic-bezier(0.2, 0.85, 0.2, 1) forwards;
+  }
+  .flourish-sub {
+    margin-top: 16px;
+    font-family: Georgia, serif;
+    font-size: 13px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #f3c98d;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.3s forwards;
+  }
+  #replayPill {
+    margin-top: 28px;
+    pointer-events: auto;
+    appearance: none;
+    border: 1px solid rgba(243, 193, 122, 0.55);
+    background: rgba(44, 18, 28, 0.7);
+    color: #ffe5c4;
+    border-radius: 99px;
+    padding: 10px 22px;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    opacity: 0;
+    animation: fadeUp 0.9s ease 1.7s forwards;
+  }
+  #replayPill:hover { background: rgba(96, 38, 56, 0.85); }
+  .fspark {
+    position: absolute;
+    color: #f7d494;
+    text-shadow: 0 0 12px rgba(247, 212, 148, 0.9);
+    opacity: 0;
+    animation: twinkle 2.6s ease-in-out infinite;
+  }
+  @keyframes letterRise {
+    0%   { opacity: 0; transform: translateY(18px) scale(0.7) rotate(-8deg); filter: blur(6px); }
+    60%  { opacity: 1; transform: translateY(-4px) scale(1.08) rotate(2deg); filter: blur(0); }
+    100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); filter: blur(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0; transform: translateY(8px) scale(0.5) rotate(0deg); }
+    45%      { opacity: 0.95; transform: translateY(-14px) scale(1.2) rotate(25deg); }
+  }
+  @media (min-width: 900px) {
+    #reel { border-radius: 14px; }
+  }
+</style>
+</head>
+<body>
+<div id="reel">
+  <canvas id="gl"></canvas>
+  <div id="vignette"></div>
+
+  <div id="topBar">
+    <span class="handle"><span class="dot"></span> a little reel for you</span>
+    <button class="iconBtn" id="soundBtn" type="button" aria-label="Toggle gentle sound">&#9834;</button>
+  </div>
+
+  <div id="rail">
+    <button class="iconBtn" id="likeBtn" type="button" aria-label="Like this reel">&#9829;</button>
+    <span class="railCount" id="likeCount">1</span>
+    <button class="iconBtn" id="replayBtn" type="button" aria-label="Replay the reel">&#8635;</button>
+    <button class="iconBtn" id="playBtn" type="button" aria-label="Pause or play">&#10074;&#10074;</button>
+  </div>
+
+  <div id="bottom">
+    <div id="caption"></div>
+    <div id="handleLine">tap to continue &middot; drag to tilt</div>
+  </div>
+  <div id="progressTrack"><div id="progressBar"></div></div>
+
+  <div id="flourish" aria-hidden="true">
+    <div class="flourish-heart">&#9829;</div>
+    <div id="flourishWord"></div>
+    <div class="flourish-sub">a sunflower, just for you</div>
+    <button id="replayPill" type="button">watch it again &#8635;</button>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. MATH & RANDOM HELPERS
+// ============================================================================
+const TAU = Math.PI * 2;
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+let rngState = 1;
+function seedRng(v) { rngState = v >>> 0 || 1; }
+function rand() {
+  rngState ^= rngState << 13; rngState ^= rngState >>> 17; rngState ^= rngState << 5;
+  return ((rngState >>> 0) / 4294967296);
+}
+const rnd = (a, b) => a + (b - a) * rand();
+
+// ============================================================================
+// 2. POINT-LINES BUFFERS
+// 8 floats per vertex: pos(3), col(3), seed(1), part(1)
+// part codes: 0 body, 0.2 head, 0.4 ear, 0.6 tail, 0.8 paw, 0.9 eye, 1.0 hair
+// ============================================================================
+const PTS = [], LINES = [];
+function put(arr, p, c, tag = 0) {
+  arr.push(p[0], p[1], p[2], c[0], c[1], c[2], rand(), tag);
+}
+function addLine(arr, a, b, c, tag = 0) {
+  put(arr, a, c, tag);
+  put(arr, b, c, tag);
+}
+function clearBuffers() { PTS.length = 0; LINES.length = 0; }
+
+const IVORY   = [0.99, 0.92, 0.86];
+const BLUSH   = [0.98, 0.82, 0.82];
+const ROSE    = [0.92, 0.48, 0.58];
+const DEEP    = [0.72, 0.34, 0.46];
+const PINK    = [1.00, 0.62, 0.68];
+const GOLD    = [1.00, 0.78, 0.35];
+const AMBER   = [0.94, 0.52, 0.18];
+const BROWN   = [0.32, 0.18, 0.11];
+const LEAF    = [0.36, 0.58, 0.24];
+const LEAF_HI = [0.58, 0.76, 0.34];
+
+// ============================================================================
+// 3. THE CAT (seated, 3D point cloud + delicate outline lines)
+// ============================================================================
+function addCat() {
+  // Seated pear-shaped body
+  for (let i = 0; i < 4500; i++) {
+    const u = rand(), a = rnd(0, TAU);
+    const y = -1.48 + u * 1.56;
+    const k = 1 - smooth(0.42, 1.0, u);
+    const rx = lerp(0.42, 0.78, k) * (0.96 + 0.04 * Math.sin(u * 9));
+    const rz = lerp(0.36, 0.58, k);
+    const puff = 0.016 * Math.sin(a * 7 + y * 4);
+    const p = [(rx + puff) * Math.cos(a), y, (rz + puff) * Math.sin(a) - 0.10];
+    const col = mix3(mix3(ROSE, BLUSH, 0.45 + 0.35 * u), IVORY, 0.25 + 0.35 * Math.max(0, Math.sin(a)));
+    put(PTS, p, col, 0);
+  }
+  // Soft chest bib
+  for (let i = 0; i < 320; i++) {
+    const u = rand(), v = rnd(-1, 1);
+    const y = -1.06 + u * 0.95;
+    const w = 0.36 * (1 - 0.45 * u);
+    const x = v * w;
+    const z = 0.46 * Math.sqrt(Math.max(0, 1 - v * v * 0.7)) - 0.02;
+    put(PTS, [x, y, z], mix3(IVORY, BLUSH, 0.35 + 0.35 * rand()), 0);
+  }
+
+  // Head: rounded ellipsoid, slightly wider than tall
+  const hc = [0, 0.52, 0.22], hr = [0.80, 0.66, 0.60];
+  for (let i = 0; i < 5800; i++) {
+    const b = rnd(-1, 1), a = rnd(0, TAU);
+    const s = Math.sqrt(Math.max(0, 1 - b * b));
+    const n = [s * Math.cos(a), b, s * Math.sin(a)];
+    const p = [hc[0] + hr[0] * n[0], hc[1] + hr[1] * n[1], hc[2] + hr[2] * n[2]];
+    const front = clamp((n[2] + 1) * 0.5, 0, 1);
+    const cheek = Math.abs(n[0]) > 0.65 && n[1] < -0.05 ? 0.35 : 0;
+    const col = mix3(mix3(ROSE, BLUSH, 0.35 + 0.55 * front), IVORY, 0.25 + 0.45 * front - cheek);
+    put(PTS, p, col, 0.2);
+  }
+  // Cheek blush
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 260; i++) {
+      const a = rnd(0, TAU), r = Math.sqrt(rand()) * 0.15;
+      const x = side * 0.47 + r * Math.cos(a);
+      const y = 0.34 + r * 0.65 * Math.sin(a);
+      const z = hc[2] + hr[2] * Math.sqrt(Math.max(0, 1 - (x / hr[0]) ** 2 - ((y - hc[1]) / hr[1]) ** 2));
+      put(PTS, [x, y, z + 0.012], mix3(PINK, ROSE, rand() * 0.5), 0.2);
+    }
+  }
+
+  // Pointed ears with rosy inner triangle
+  for (const side of [-1, 1]) {
+    const baseL = [side * 0.24, 0.94, 0.12];
+    const baseR = [side * 0.76, 0.92, 0.14];
+    const tip   = [side * 0.62, 1.56, 0.04];
+    for (let i = 0; i < 520; i++) {
+      const u = rand(), v = rand();
+      const su = 1 - Math.sqrt(v);
+      const w = u * su, q = v * su, r = 1 - w - q;
+      const zOff = rnd(-0.05, 0.05);
+      const p = [
+        baseL[0] * r + baseR[0] * w + tip[0] * q,
+        baseL[1] * r + baseR[1] * w + tip[1] * q,
+        baseL[2] * r + baseR[2] * w + tip[2] * q + zOff
+      ];
+      const inner = r > 0.28 && w > 0.26 && q < 0.52 && zOff > 0;
+      put(PTS, p, inner ? mix3(PINK, ROSE, 0.2 + 0.3 * rand()) : mix3(BLUSH, ROSE, 0.25 + 0.35 * rand()), 0.4);
+    }
+    addLine(LINES, baseL, tip, ROSE, 0.4);
+    addLine(LINES, tip, baseR, ROSE, 0.4);
+  }
+
+  // Happy crescent eyes (bright ivory with a golden sparkle)
+  for (const side of [-1, 1]) {
+    const N = 90;
+    for (let k = 0; k < N; k++) {
+      const u = k / (N - 1);
+      const x = side * (0.17 + u * 0.29);
+      const y = 0.57 + 0.105 * Math.sin(u * Math.PI);
+      const z = hc[2] + hr[2] * Math.sqrt(Math.max(0, 1 - ((x - hc[0]) / hr[0]) ** 2 - ((y - hc[1]) / hr[1]) ** 2)) + 0.025;
+      put(PTS, [x, y, z], mix3(IVORY, GOLD, 0.25 * Math.sin(u * Math.PI)), 0.9);
+      if (k > 0) {
+        const u0 = (k - 1) / (N - 1);
+        const x0 = side * (0.17 + u0 * 0.29);
+        const y0 = 0.57 + 0.105 * Math.sin(u0 * Math.PI);
+        const z0 = hc[2] + hr[2] * Math.sqrt(Math.max(0, 1 - ((x0 - hc[0]) / hr[0]) ** 2 - ((y0 - hc[1]) / hr[1]) ** 2)) + 0.025;
+        addLine(LINES, [x0, y0, z0], [x, y, z], IVORY, 0.9);
+      }
+    }
+    // Tiny lash flick
+    addLine(LINES, [side * 0.46, 0.57, 0.73], [side * 0.54, 0.65, 0.70], IVORY, 0.9);
+  }
+
+  // Tiny heart nose & "w" mouth
+  for (let i = 0; i < 180; i++) {
+    const t = rnd(0, TAU), r = Math.sqrt(rand()) * 0.055;
+    const nx = 0.055 * Math.pow(Math.sin(t), 3);
+    const ny = 0.045 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)) / 17;
+    put(PTS, [nx * (r / 0.055), 0.39 + ny * (r / 0.055), 0.825], mix3(PINK, ROSE, 0.4), 0.2);
+  }
+  addLine(LINES, [0, 0.36, 0.83], [0, 0.29, 0.83], ROSE, 0.2);
+  for (const side of [-1, 1]) {
+    const N = 24;
+    for (let k = 0; k < N; k++) {
+      const u = k / (N - 1);
+      const x = side * u * 0.13;
+      const y = 0.29 - 0.05 * Math.sin(u * Math.PI);
+      put(PTS, [x, y, 0.83], BLUSH, 0.2);
+      if (k > 0) {
+        const u0 = (k - 1) / (N - 1);
+        addLine(LINES, [side * u0 * 0.13, 0.29 - 0.05 * Math.sin(u0 * Math.PI), 0.83], [x, y, 0.83], BLUSH, 0.2);
+      }
+    }
+  }
+
+  // Whiskers â€” delicate glowing filaments
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 3; j++) {
+      const y0 = 0.36 - j * 0.055;
+      const y1 = y0 + (j - 1) * 0.10;
+      const A = [side * 0.28, y0, 0.76], B = [side * (1.10 + j * 0.08), y1, 0.62 - j * 0.06];
+      addLine(LINES, A, B, mix3(IVORY, GOLD, 0.3), 1.0);
+      for (let k = 0; k < 45; k++) {
+        const u = rand();
+        put(PTS, [lerp(A[0], B[0], u) + rnd(-0.008, 0.008), lerp(A[1], B[1], u) + rnd(-0.008, 0.008), lerp(A[2], B[2], u)], IVORY, 1.0);
+      }
+    }
+  }
+
+  // Front paws (raise to hold heart & sunflower)
+  for (const side of [-1, 1]) {
+    const pc = [side * 0.34, -0.56, 0.56];
+    for (let i = 0; i < 320; i++) {
+      const b = rnd(-1, 1), a = rnd(0, TAU), s = Math.sqrt(Math.max(0, 1 - b * b));
+      const p = [pc[0] + 0.18 * s * Math.cos(a), pc[1] + 0.15 * b, pc[2] + 0.16 * s * Math.sin(a)];
+      put(PTS, p, mix3(BLUSH, IVORY, 0.35 + 0.4 * Math.max(0, s * Math.sin(a))), 0.8);
+    }
+    // Little pink toe beans
+    for (let j = -1; j <= 1; j++) {
+      for (let i = 0; i < 28; i++) {
+        const a = rnd(0, TAU), r = Math.sqrt(rand()) * 0.025;
+        put(PTS, [pc[0] + j * 0.065 + r * Math.cos(a), pc[1] - 0.02 + r * Math.sin(a), pc[2] + 0.165], PINK, 0.8);
+      }
+    }
+    // Seated hind paw
+    for (let i = 0; i < 480; i++) {
+      const a = rnd(0, TAU), r = Math.sqrt(rand());
+      put(PTS, [side * 0.48 + 0.25 * r * Math.cos(a), -1.40 + 0.13 * r * Math.sin(a), 0.36 + 0.22 * r * Math.sin(a)], mix3(BLUSH, IVORY, 0.4), 0.8);
+    }
+  }
+
+  // Curled tail swaying behind the cat
+  const tail = u => {
+    const th = -0.55 + u * 3.1;
+    return [0.58 + 0.62 * Math.sin(u * Math.PI * 0.85), -1.32 + 1.22 * u + 0.14 * Math.sin(th), -0.20 - 0.24 * u + 0.12 * Math.cos(th)];
+  };
+  for (let k = 0; k < 160; k++) {
+    const A = tail(k / 160), B = tail((k + 1) / 160);
+    addLine(LINES, A, B, mix3(ROSE, IVORY, k / 260), 0.6);
+  }
+  for (let i = 0; i < 1500; i++) {
+    const u = rand(), P = tail(u), a = rnd(0, TAU), r = 0.085 * (1 - 0.55 * u) * Math.sqrt(rand());
+    put(PTS, [P[0] + r * Math.cos(a), P[1] + r * Math.sin(a) * 0.6, P[2] + r * Math.sin(a)], mix3(ROSE, IVORY, 0.25 + 0.6 * u), 0.6);
+  }
+
+  // Outline contour loops (point-lines signature)
+  for (let k = 0; k < 180; k++) {
+    const a0 = (k / 180) * TAU, a1 = ((k + 1) / 180) * TAU;
+    addLine(LINES,
+      [hc[0] + hr[0] * Math.cos(a0), hc[1] + hr[1] * Math.sin(a0), hc[2] + hr[2] * 0.18],
+      [hc[0] + hr[0] * Math.cos(a1), hc[1] + hr[1] * Math.sin(a1), hc[2] + hr[2] * 0.18],
+      ROSE, 0.2);
+  }
+}
+
+// ============================================================================
+// 4. GLOWING HEART (shown between the cat's raised paws)
+// ============================================================================
+function addHeart() {
+  const hc = [0, -0.16, 1.04], S = 0.034;
+  const heartXY = t => [
+    16 * Math.pow(Math.sin(t), 3),
+    13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)
+  ];
+  for (let k = 0; k < 200; k++) {
+    const t0 = (k / 200) * TAU, t1 = ((k + 1) / 200) * TAU;
+    const a = heartXY(t0), b = heartXY(t1);
+    addLine(LINES, [hc[0] + S * a[0], hc[1] + S * a[1], hc[2]], [hc[0] + S * b[0], hc[1] + S * b[1], hc[2]], PINK, 0);
+  }
+  for (let i = 0; i < 4800; i++) {
+    const t = rnd(0, TAU), r = Math.sqrt(rand());
+    const a = heartXY(t);
+    const z = rnd(-0.10, 0.10);
+    const p = [hc[0] + S * a[0] * r, hc[1] + S * a[1] * r, hc[2] + z];
+    const col = mix3([0.98, 0.28, 0.44], [1.0, 0.72, 0.74], 0.25 + 0.6 * r * Math.max(0, z + 0.1));
+    put(PTS, p, col, 0);
+  }
+  // Little halo sparkles around the heart
+  for (let i = 0; i < 260; i++) {
+    const a = rnd(0, TAU), r = rnd(0.75, 1.35);
+    const a0 = heartXY(a);
+    put(PTS, [hc[0] + S * a0[0] * r, hc[1] + S * a0[1] * r + 0.04, hc[2] + rnd(-0.2, 0.2)], mix3(GOLD, PINK, rand()), 0);
+  }
+}
+
+// ============================================================================
+// 5. SUNFLOWER (carried by the cat, then given to the viewer)
+// ============================================================================
+function addSunflower() {
+  const c = [0, -0.05, 1.08];
+  const R = 0.66;
+  // Two overlapping rings of golden petals
+  for (let ring = 0; ring < 2; ring++) {
+    const count = ring === 0 ? 22 : 18;
+    const len = ring === 0 ? R : R * 0.76;
+    const wid = ring === 0 ? 0.155 : 0.125;
+    const off = ring === 0 ? 0 : Math.PI / count;
+    for (let k = 0; k < count; k++) {
+      const th = (k / count) * TAU + off;
+      const cth = Math.cos(th), sth = Math.sin(th);
+      const N = ring === 0 ? 220 : 150;
+      for (let i = 0; i < N; i++) {
+        const u = rand(), v = rnd(-1, 1);
+        const w = wid * Math.sin(Math.pow(u, 0.72) * Math.PI) * (0.75 + 0.25 * u);
+        const along = 0.18 + len * u;
+        const x = along * cth - w * v * sth;
+        const y = along * sth + w * v * cth;
+        const z = 0.08 * Math.sin(u * Math.PI) + (ring ? 0.05 : 0) + rnd(-0.012, 0.012);
+        const col = mix3(mix3(AMBER, GOLD, 0.25 + 0.75 * u), [1.0, 0.95, 0.65], 0.35 * (1 - Math.abs(v)));
+        put(PTS, [c[0] + x, c[1] + y, c[2] + z], col, 0);
+      }
+      // Petal center vein line
+      addLine(LINES,
+        [c[0] + 0.20 * cth, c[1] + 0.20 * sth, c[2] + 0.06],
+        [c[0] + (0.18 + len) * cth, c[1] + (0.18 + len) * sth, c[2] + 0.06],
+        [1.0, 0.89, 0.52], 0);
+    }
+  }
+  // Seed disc with phyllotaxis spirals
+  for (let k = 0; k < 3000; k++) {
+    const a = rnd(0, TAU), r = Math.sqrt(rand()) * 0.265;
+    const z = 0.10 + 0.055 * Math.sqrt(Math.max(0, 1 - (r / 0.265) ** 2));
+    const col = mix3(BROWN, AMBER, 0.15 + 0.45 * (r / 0.265) * (0.4 + 0.6 * rand()));
+    put(PTS, [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), c[2] + z], col, 0);
+  }
+  for (let k = 1; k < 320; k++) {
+    const r = 0.012 * Math.sqrt(k);
+    if (r > 0.26) break;
+    const a = k * 2.3999632;
+    put(PTS, [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), c[2] + 0.165], mix3(GOLD, [1.0, 0.92, 0.6], rand()), 0);
+  }
+  // Stem down to the cat's paws
+  const stem = u => [0.02 * Math.sin(u * 3.4), c[1] - 0.24 - u * 1.42, c[2] - 0.06 - 0.10 * u];
+  for (let k = 0; k < 70; k++) {
+    addLine(LINES, stem(k / 70), stem((k + 1) / 70), LEAF_HI, 0);
+  }
+  for (let i = 0; i < 320; i++) {
+    const u = rand(), P = stem(u), a = rnd(0, TAU), r = 0.030 * Math.sqrt(rand());
+    put(PTS, [P[0] + r * Math.cos(a), P[1], P[2] + r * Math.sin(a)], mix3(LEAF, LEAF_HI, rand()), 0);
+  }
+  // Two leaves
+  for (const side of [-1, 1]) {
+    const base = stem(side < 0 ? 0.52 : 0.72);
+    const N = 520;
+    for (let i = 0; i < N; i++) {
+      const u = rand(), v = rnd(-1, 1);
+      const w = 0.13 * Math.sin(Math.pow(u, 0.7) * Math.PI);
+      const x = base[0] + side * (0.06 + u * 0.50);
+      const y = base[1] - 0.05 + u * 0.24 + w * v * 0.65;
+      const z = base[2] + 0.04 + w * v * 0.4;
+      put(PTS, [x, y, z], mix3(LEAF, LEAF_HI, 0.25 + 0.6 * u), 0);
+    }
+  }
+  // Warm halo around the bloom
+  for (let i = 0; i < 320; i++) {
+    const a = rnd(0, TAU), r = rnd(0.85, 1.35) * R;
+    put(PTS, [c[0] + r * Math.cos(a), c[1] + r * Math.sin(a), c[2] + rnd(-0.2, 0.15)], mix3(GOLD, [1.0, 0.94, 0.78], rand()), 0);
+  }
+}
+
+// ============================================================================
+// 6. FLOATING DUST MOTES THAT FILL THE DARK STAGE
+// ============================================================================
+const MOTES = [];
+function addMotes() {
+  for (let i = 0; i < 520; i++) {
+    const p = [rnd(-2.4, 2.4), rnd(-2.2, 2.2), rnd(-1.4, 1.4)];
+    const col = mix3([1.0, 0.80, 0.58], [1.0, 0.55, 0.65], rand());
+    put(MOTES, p, col, 2);
+  }
+}
+
+// ============================================================================
+// 7. WEBGL SETUP & SHADERS
+// ============================================================================
+const cv = document.getElementById('gl');
+const gl = cv.getContext('webgl', { alpha: true, antialias: true, premultipliedAlpha: false });
+if (!gl) { document.getElementById('caption').textContent = 'WebGL is needed for this little reel.'; }
+
+const VS = `
+attribute vec3 aPos, aCol;
+attribute vec2 aSF;
+uniform mat3 uR;
+uniform float uT, uF, uAsp, uPs, uCamW, uCamY, uAlpha, uBias;
+uniform float uGather, uPaw, uBlink, uPulse, uSway, uApproach;
+varying vec4 vC;
+
+vec3 flow(vec3 p, float t) {
+  return vec3(
+    sin(p.y * 1.8 + t * 0.6) + 0.5 * sin(p.z * 2.9 + t * 0.4),
+    sin(p.x * 2.0 + t * 0.5 + 1.3) + 0.5 * sin(p.z * 2.4 - t * 0.45),
+    sin(p.x * 2.6 + p.y * 1.1 + t * 0.5)
+  );
+}
+
+void main() {
+  float s = aSF.x;
+  float part = aSF.y;
+  vec3 p = aPos;
+
+  // Cat animations by body part
+  if (part < 0.1) {                     // body: gentle breathing
+    p.y += 0.018 * sin(uT * 1.7);
+    p.xz *= 1.0 + 0.008 * sin(uT * 1.7);
+  } else if (part < 0.3) {              // head: soft tilt & nod
+    float tilt = 0.055 * sin(uT * 0.9) + 0.04 * sin(uT * 0.45);
+    float ct = cos(tilt), st = sin(tilt);
+    vec3 rel = p - vec3(0.0, 0.52, 0.22);
+    rel.xy = mat2(ct, -st, st, ct) * rel.xy;
+    p = vec3(0.0, 0.52, 0.22) + rel;
+    p.y += 0.012 * sin(uT * 1.7);
+  } else if (part < 0.5) {              // ears follow head tilt
+    float tilt = 0.055 * sin(uT * 0.9) + 0.04 * sin(uT * 0.45);
+    float ct = cos(tilt), st = sin(tilt);
+    vec3 rel = p - vec3(0.0, 0.52, 0.22);
+    rel.xy = mat2(ct, -st, st, ct) * rel.xy;
+    p = vec3(0.0, 0.52, 0.22) + rel;
+  } else if (part < 0.7) {              // tail: lazy sway
+    float k = clamp((p.y + 1.35) / 1.3, 0.0, 1.0);
+    p.x += uSway * 0.22 * k * k * sin(uT * 2.0);
+    p.z += uSway * 0.10 * k * sin(uT * 1.4 + 1.0);
+  } else if (part < 0.85) {             // paws lift toward heart / sunflower
+    float side = p.x >= 0.0 ? 1.0 : -1.0;
+    p.y += uPaw * 0.62;
+    p.z += uPaw * 0.42;
+    p.x -= side * uPaw * 0.06;
+  } else if (part < 0.95) {             // eyes: happy squint / blink
+    p.y = 0.57 + (p.y - 0.57) * (1.0 - 0.92 * uBlink);
+  } else {                              // whiskers: tiny tremble
+    p.y += 0.012 * sin(uT * 3.1 + s * 12.0);
+  }
+
+  // Pulse for the heart / sunflower bloom
+  if (uPulse > 0.001) {
+    p *= 1.0 + uPulse * 0.055 * sin(uT * 4.4);
+  }
+
+  // Dust formation: points swirl in from a wide cloud, then gather
+  if (uGather > 0.001) {
+    float sd = s * 6.2831853;
+    vec3 scatter = vec3(
+      sin(s * 127.1 + sd * 2.1) * 1.85 + cos(s * 61.7) * 0.85,
+      cos(s * 93.7 + sd * 1.6) * 1.55 + sin(s * 43.3) * 0.55,
+      sin(s * 151.3 + sd * 2.7) * 1.25 + cos(s * 53.9) * 0.65
+    );
+    float sw = uGather * (1.6 + 0.9 * sin(s * 21.0));
+    float cw = cos(sw), snw = sin(sw);
+    vec3 cloud = p;
+    cloud.xz = mat2(cw, -snw, snw, cw) * cloud.xz;
+    cloud += scatter + 0.10 * vec3(sin(uT * 0.9 + s * 210.0), cos(uT * 0.8 + s * 170.0), sin(uT * 1.1 + s * 130.0));
+    p = mix(p, cloud, uGather);
+  }
+
+  p += 0.014 * flow(p, uT) + 0.003 * vec3(sin(uT * 2.1 + s * 80.0), cos(uT * 2.6 + s * 60.0), sin(uT * 1.8 + s * 40.0));
+
+  vec3 q = uR * p;
+  q.z += uApproach;
+  float w = uCamW - q.z;
+  float depth = clamp((q.z + 1.6) / 3.2, 0.0, 1.0);
+  float shade = mix(0.74, 1.12, depth);
+  gl_Position = vec4(q.x * uF / uAsp, (q.y + uCamY) * uF, (-q.z * 0.15 - uBias) * w, w);
+  gl_PointSize = uPs * uCamW / w * (0.85 + 0.30 * depth) * mix(1.0, 0.65, uGather);
+
+  float twinkle = uGather * (0.45 + 0.55 * sin(s * 117.0 + uT * 2.5) * sin(s * 117.0 + uT * 2.9));
+  vec3 col = mix(aCol, vec3(1.0, 0.88, 0.68), uGather * 0.55);
+  vC = vec4(min(col * shade, vec3(1.0)), uAlpha * max(1.0 - uGather * 0.45, twinkle));
+}
+`;
+
+const FS = `
+precision mediump float;
+varying vec4 vC;
+void main() {
+  float d = length(gl_PointCoord - vec2(0.5));
+  if (d > 0.5) discard;
+  float soft = smoothstep(0.5, 0.22, d);
+  gl_FragColor = vec4(vC.rgb, vC.a * soft);
+}
+`;
+
+function compile(type, src) {
+  const s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog = gl.createProgram();
+gl.attachShader(prog, compile(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog);
+gl.useProgram(prog);
+
+const loc = {};
+for (const n of ['aPos', 'aCol', 'aSF']) loc[n] = gl.getAttribLocation(prog, n);
+const U = {};
+for (const n of ['uR', 'uT', 'uF', 'uAsp', 'uPs', 'uCamW', 'uCamY', 'uAlpha', 'uBias', 'uGather', 'uPaw', 'uBlink', 'uPulse', 'uSway', 'uApproach']) {
+  U[n] = gl.getUniformLocation(prog, n);
+}
+
+function makeSlot() { return { b: gl.createBuffer(), n: 0 }; }
+const S = {
+  catPts: makeSlot(), catLines: makeSlot(),
+  heartPts: makeSlot(), heartLines: makeSlot(),
+  flowerPts: makeSlot(), flowerLines: makeSlot(),
+  motes: makeSlot()
+};
+function upload(slot, arr) {
+  gl.bindBuffer(gl.ARRAY_BUFFER, slot.b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
+  slot.n = arr.length / 8;
+}
+function bind(slot) {
+  if (!slot.n) return;
+  gl.bindBuffer(gl.ARRAY_BUFFER, slot.b);
+  const stride = 32;
+  gl.enableVertexAttribArray(loc.aPos); gl.vertexAttribPointer(loc.aPos, 3, gl.FLOAT, false, stride, 0);
+  gl.enableVertexAttribArray(loc.aCol); gl.vertexAttribPointer(loc.aCol, 3, gl.FLOAT, false, stride, 12);
+  gl.enableVertexAttribArray(loc.aSF);  gl.vertexAttribPointer(loc.aSF,  2, gl.FLOAT, false, stride, 24);
+}
+
+seedRng(20261226);
+addMotes();
+upload(S.motes, MOTES);
+seedRng(20261227);
+addCat();
+upload(S.catPts, PTS);
+upload(S.catLines, LINES);
+clearBuffers();
+addHeart();
+upload(S.heartPts, PTS);
+upload(S.heartLines, LINES);
+clearBuffers();
+addSunflower();
+upload(S.flowerPts, PTS);
+upload(S.flowerLines, LINES);
+clearBuffers();
+
+// ============================================================================
+// 8. REEL TIMELINE & INTERACTION
+// ============================================================================
+const DURATION = 16.4;
+const CAPTIONS = [
+  [0.0,  'a little something is gathering...'],
+  [1.9,  'hi there <span class="accent">&#9829;</span>'],
+  [3.5,  'first... a little heart for you'],
+  [6.3,  'and then, something brighter'],
+  [8.5,  'wait, let me bring it closer'],
+  [11.4, 'this one is <span class="accent">for you</span> <span class="accent">&#9829;</span>'],
+  [13.6, 'tap to receive your sunflower']
+];
+
+const reel = document.getElementById('reel');
+const captionEl = document.getElementById('caption');
+const progressEl = document.getElementById('progressBar');
+const flourish = document.getElementById('flourish');
+const flourishWord = document.getElementById('flourishWord');
+const playBtn = document.getElementById('playBtn');
+const likeBtn = document.getElementById('likeBtn');
+const likeCount = document.getElementById('likeCount');
+const soundBtn = document.getElementById('soundBtn');
+
+let W = 1, H = 1, DPR = 1;
+function resize() {
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  const r = reel.getBoundingClientRect();
+  W = Math.max(1, r.width); H = Math.max(1, r.height);
+  cv.width = Math.round(W * DPR);
+  cv.height = Math.round(H * DPR);
+  gl.viewport(0, 0, cv.width, cv.height);
+}
+addEventListener('resize', resize);
+resize();
+
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+let isDragging = false, downX = 0, downY = 0, moved = 0, lastX = 0, lastY = 0;
+let t = 0, last = performance.now(), playing = true, received = false, paused = false;
+let captionIdx = -1, audioOn = true, audioCtx = null, liked = false;
+
+// Soft synthesized chimes (created only after a user gesture)
+function chime(notes = [523.25, 659.25, 783.99], gain = 0.055) {
+  if (!audioOn) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    notes.forEach((f, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = 'sine';
+      o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, audioCtx.currentTime + i * 0.12);
+      g.gain.exponentialRampToValueAtTime(gain, audioCtx.currentTime + i * 0.12 + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + i * 0.12 + 0.9);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(audioCtx.currentTime + i * 0.12);
+      o.stop(audioCtx.currentTime + i * 0.12 + 0.95);
+    });
+  } catch (e) {}
+}
+function chimeForTime(prev, now) {
+  if (prev < 3.6 && now >= 3.6) chime([587.33, 739.99, 880.0], 0.04);
+  if (prev < 8.2 && now >= 8.2) chime([523.25, 659.25, 783.99, 1046.5], 0.045);
+  if (prev < 11.4 && now >= 11.4) chime([659.25, 830.61, 987.77], 0.04);
+}
+
+function updateCaption(time) {
+  let idx = 0;
+  for (let i = 0; i < CAPTIONS.length; i++) if (time >= CAPTIONS[i][0]) idx = i;
+  if (idx === captionIdx) return;
+  captionIdx = idx;
+  captionEl.classList.add('swap');
+  setTimeout(() => {
+    captionEl.innerHTML = CAPTIONS[idx][1];
+    captionEl.classList.remove('swap');
+  }, 200);
+}
+
+function playFlourish() {
+  flourish.classList.add('show');
+  flourish.setAttribute('aria-hidden', 'false');
+  const text = 'just for you';
+  flourishWord.innerHTML = '';
+  for (let i = 0; i < text.length; i++) {
+    const ch = document.createElement('span');
+    ch.textContent = text[i] === ' ' ? '\u00A0' : text[i];
+    ch.style.animationDelay = (0.12 + i * 0.085) + 's';
+    flourishWord.appendChild(ch);
+  }
+  const spots = [[12,24],[82,28],[22,64],[76,70],[42,18],[58,80],[10,48],[88,52],[34,74],[68,22]];
+  for (const [x, y] of spots) {
+    const sp = document.createElement('span');
+    sp.className = 'fspark';
+    sp.textContent = ['âœ¦', 'âœ§', 'â™¥'][Math.floor(x) % 3];
+    sp.style.left = x + '%'; sp.style.top = y + '%';
+    sp.style.fontSize = (11 + (x % 7)) + 'px';
+    sp.style.animationDelay = (rand() * 1.6) + 's';
+    flourish.appendChild(sp);
+  }
+}
+
+function receiveSunflower() {
+  if (received) return;
+  received = true;
+  paused = true;
+  t = 13.8;
+  progressEl.style.width = '100%';
+  chime([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.06);
+  playFlourish();
+}
+
+function restart() {
+  received = false;
+  paused = false;
+  playing = true;
+  t = 0;
+  captionIdx = -1;
+  captionEl.classList.remove('swap');
+  flourish.classList.remove('show');
+  flourish.setAttribute('aria-hidden', 'true');
+  flourishWord.innerHTML = '';
+  flourish.querySelectorAll('.fspark').forEach(e => e.remove());
+  playBtn.textContent = '\u275A\u275A';
+}
+
+function nextBeat() {
+  if (received) { restart(); return; }
+  for (const [time] of CAPTIONS) {
+    if (time > t + 0.25) {
+      const prev = t;
+      t = time;
+      chimeForTime(prev, t);
+      return;
+    }
+  }
+  receiveSunflower();
+}
+
+// Pointer: tap to advance / receive, drag to tilt the 3D scene
+reel.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  isDragging = true; moved = 0;
+  downX = lastX = e.clientX; downY = lastY = e.clientY;
+});
+addEventListener('pointerup', e => {
+  if (!isDragging) return;
+  isDragging = false;
+  if (moved < 9 && !e.target.closest('button') && !received) {
+    if (paused) { paused = false; playBtn.textContent = '\u275A\u275A'; }
+    nextBeat();
+  }
+});
+addEventListener('pointermove', e => {
+  if (!isDragging) return;
+  const dx = (e.clientX - lastX) / Math.max(W, 1);
+  const dy = (e.clientY - lastY) / Math.max(H, 1);
+  moved += Math.hypot(e.clientX - lastX, e.clientY - lastY);
+  lastX = e.clientX; lastY = e.clientY;
+  mouse.tx = clamp(mouse.tx + dx * 2.6, -0.75, 0.75);
+  mouse.ty = clamp(mouse.ty + dy * 2.0, -0.45, 0.45);
+});
+
+playBtn.addEventListener('click', () => {
+  paused = !paused;
+  playBtn.textContent = paused ? '\u25B6' : '\u275A\u275A';
+});
+document.getElementById('replayBtn').addEventListener('click', restart);
+document.getElementById('replayPill').addEventListener('click', restart);
+likeBtn.addEventListener('click', () => {
+  liked = !liked;
+  likeBtn.classList.toggle('liked', liked);
+  likeBtn.classList.remove('pop');
+  void likeBtn.offsetWidth;
+  likeBtn.classList.add('pop');
+  likeCount.textContent = String(1 + (liked ? 1 : 0));
+  chime([880], 0.035);
+});
+soundBtn.addEventListener('click', () => {
+  audioOn = !audioOn;
+  soundBtn.style.opacity = audioOn ? '1' : '0.45';
+  if (audioOn) chime([659.25], 0.035);
+});
+addEventListener('keydown', e => {
+  if (e.key === ' ') { e.preventDefault(); playBtn.click(); }
+  else if (e.key === 'Enter' || e.key === 'ArrowRight') nextBeat();
+  else if (e.key === 'r' || e.key === 'R') restart();
+});
+
+// ============================================================================
+// 9. RENDER LOOP
+// ============================================================================
+function frameLoop(now) {
+  const dt = clamp((now - last) / 1000, 0, 0.5);
+  last = now;
+  if (playing && !paused && !received) {
+    const prev = t;
+    t += dt;
+    chimeForTime(prev, t);
+    if (t >= DURATION) t = 0;
+  }
+  updateCaption(t);
+
+  mouse.x += (mouse.tx - mouse.x) * 0.07;
+  mouse.y += (mouse.ty - mouse.y) * 0.07;
+
+  const ay = Math.sin(t * 0.22) * 0.09 + mouse.x * 0.5;
+  const ax = Math.sin(t * 0.16 + 0.7) * 0.04 + mouse.y * 0.35;
+  const cy = Math.cos(ay), sy = Math.sin(ay);
+  const cx = Math.cos(ax), sx = Math.sin(ax);
+  const R = [cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy];
+
+  const asp = cv.width / cv.height;
+  const camW = 6.4;
+  const approach = smooth(8.6, 11.8, t);
+  const give = smooth(10.7, 13.6, t);
+  const catGather = 1 - smooth(0.05, 1.85, t);
+  const catAlpha = smooth(0.0, 0.9, t);
+  const paw = smooth(3.5, 4.6, t);
+  const blink = Math.pow(Math.max(0, Math.sin(t * 0.72)), 24) * 0.85;
+  const heartAppear = smooth(3.6, 4.9, t);
+  const heartScatter = smooth(6.25, 7.65, t);
+  const flowerAppear = smooth(6.9, 8.1, t);
+  const flowerGather = 1 - smooth(7.15, 8.85, t);
+
+  const baseF = Math.min(camW / 1.9, (camW * asp) / 1.35) * (1 + 0.20 * approach);
+
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(false);
+
+  gl.uniformMatrix3fv(U.uR, false, R);
+  gl.uniform1f(U.uT, t);
+  gl.uniform1f(U.uAsp, asp);
+  gl.uniform1f(U.uCamW, camW);
+  gl.uniform1f(U.uCamY, 0.35 - 0.10 * approach - 0.06 * give);
+  gl.uniform1f(U.uF, baseF);
+  gl.uniform1f(U.uPs, Math.max(2.0, (Math.min(cv.height, cv.width * 1.5) / 720) * 4.2));
+  gl.uniform1f(U.uSway, 1.0);
+
+  function draw(slotPts, slotLines, o) {
+    if (!(slotPts && slotPts.n) && !(slotLines && slotLines.n)) return;
+    gl.uniform1f(U.uAlpha, o.alpha ?? 1);
+    gl.uniform1f(U.uBias, o.bias ?? 0);
+    gl.uniform1f(U.uGather, o.gather ?? 0);
+    gl.uniform1f(U.uPaw, o.paw ?? 0);
+    gl.uniform1f(U.uBlink, o.blink ?? 0);
+    gl.uniform1f(U.uPulse, o.pulse ?? 0);
+    gl.uniform1f(U.uApproach, o.approach ?? 0);
+    if (slotLines && slotLines.n) { bind(slotLines); gl.drawArrays(gl.LINES, 0, slotLines.n); }
+    if (slotPts && slotPts.n) { bind(slotPts); gl.drawArrays(gl.POINTS, 0, slotPts.n); }
+  }
+
+  // Background motes
+  draw(S.motes, null, { alpha: 0.28, bias: 0.012 });
+
+  // Cat
+  draw(S.catPts, S.catLines, {
+    alpha: catAlpha,
+    gather: catGather,
+    paw: paw,
+    blink: blink,
+    approach: 0.45 * approach,
+    bias: 0.001
+  });
+
+  // Heart: blooms between the paws, then scatters into golden dust
+  if (heartAppear > 0.001 && heartScatter < 0.999) {
+    draw(S.heartPts, S.heartLines, {
+      alpha: heartAppear * (1 - heartScatter * 0.7),
+      gather: heartScatter,
+      pulse: heartAppear * (1 - heartScatter),
+      approach: 0.45 * approach,
+      bias: 0.002
+    });
+  }
+
+  // Sunflower: forms from the heart's dust, is carried forward, then offered to the viewer
+  if (flowerAppear > 0.001) {
+    draw(S.flowerPts, S.flowerLines, {
+      alpha: flowerAppear,
+      gather: flowerGather,
+      pulse: 0.35 * flowerAppear,
+      paw: paw,
+      approach: 0.55 * approach + 0.35 * give,
+      bias: 0.003
+    });
+  }
+
+  progressEl.style.width = (100 * (received ? 1 : t / DURATION)) + '%';
+  requestAnimationFrame(frameLoop);
+}
+requestAnimationFrame(frameLoop);
+</script>
+</body>
+</html>
