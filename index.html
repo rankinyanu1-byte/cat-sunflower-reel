@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>A Little Cat &amp; A Sunflower</title>
+<title>A Sunflower for Anuja</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -181,6 +181,23 @@
     text-shadow: 0 0 12px rgba(247, 196, 108, 0.9), 0 0 34px rgba(228, 102, 124, 0.55);
     animation: letterRise 0.9s cubic-bezier(0.2, 0.85, 0.2, 1) forwards;
   }
+  #flourishName {
+    margin-top: 4px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: clamp(44px, 12vw, 66px);
+    letter-spacing: 0.05em;
+    padding: 0 12px;
+    text-align: center;
+    color: #ffdca8;
+    filter: drop-shadow(0 0 20px rgba(245, 185, 100, 0.55));
+  }
+  #flourishName span {
+    display: inline-block;
+    opacity: 0;
+    text-shadow: 0 0 16px rgba(255, 205, 120, 0.95), 0 0 46px rgba(228, 102, 124, 0.6), 0 2px 10px rgba(0, 0, 0, 0.85);
+    animation: letterRise 1.05s cubic-bezier(0.2, 0.85, 0.2, 1) forwards;
+  }
   .flourish-sub {
     margin-top: 16px;
     font-family: Georgia, serif;
@@ -189,7 +206,7 @@
     text-transform: uppercase;
     color: #f3c98d;
     opacity: 0;
-    animation: fadeUp 1s ease 1.3s forwards;
+    animation: fadeUp 1s ease 2.5s forwards;
   }
   #replayPill {
     margin-top: 28px;
@@ -204,7 +221,7 @@
     letter-spacing: 0.08em;
     cursor: pointer;
     opacity: 0;
-    animation: fadeUp 0.9s ease 1.7s forwards;
+    animation: fadeUp 0.9s ease 2.9s forwards;
   }
   #replayPill:hover { background: rgba(96, 38, 56, 0.85); }
   .fspark {
@@ -238,7 +255,7 @@
   <div id="vignette"></div>
 
   <div id="topBar">
-    <span class="handle"><span class="dot"></span> a little reel for you</span>
+    <span class="handle"><span class="dot"></span> a little reel for Anuja</span>
     <button class="iconBtn" id="soundBtn" type="button" aria-label="Toggle gentle sound">&#9834;</button>
   </div>
 
@@ -258,7 +275,8 @@
   <div id="flourish" aria-hidden="true">
     <div class="flourish-heart">&#9829;</div>
     <div id="flourishWord"></div>
-    <div class="flourish-sub">a sunflower, just for you</div>
+    <div id="flourishName"></div>
+    <div class="flourish-sub">a sunflower made for you</div>
     <button id="replayPill" type="button">watch it again &#8635;</button>
   </div>
 </div>
@@ -420,7 +438,7 @@ function addCat() {
     }
   }
 
-  // Whiskers â€” delicate glowing filaments
+  // Whiskers - delicate glowing filaments
   for (const side of [-1, 1]) {
     for (let j = 0; j < 3; j++) {
       const y0 = 0.36 - j * 0.055;
@@ -766,14 +784,15 @@ clearBuffers();
 // ============================================================================
 // 8. REEL TIMELINE & INTERACTION
 // ============================================================================
+const TO_NAME = 'Anuja';
 const DURATION = 16.4;
 const CAPTIONS = [
   [0.0,  'a little something is gathering...'],
-  [1.9,  'hi there <span class="accent">&#9829;</span>'],
+  [1.9,  `hi ${TO_NAME} <span class="accent">&#9829;</span>`],
   [3.5,  'first... a little heart for you'],
   [6.3,  'and then, something brighter'],
   [8.5,  'wait, let me bring it closer'],
-  [11.4, 'this one is <span class="accent">for you</span> <span class="accent">&#9829;</span>'],
+  [11.4, `${TO_NAME}, this one is <span class="accent">for you</span> <span class="accent">&#9829;</span>`],
   [13.6, 'tap to receive your sunflower']
 ];
 
@@ -782,6 +801,7 @@ const captionEl = document.getElementById('caption');
 const progressEl = document.getElementById('progressBar');
 const flourish = document.getElementById('flourish');
 const flourishWord = document.getElementById('flourishWord');
+const flourishName = document.getElementById('flourishName');
 const playBtn = document.getElementById('playBtn');
 const likeBtn = document.getElementById('likeBtn');
 const likeCount = document.getElementById('likeCount');
@@ -852,11 +872,18 @@ function playFlourish() {
     ch.style.animationDelay = (0.12 + i * 0.085) + 's';
     flourishWord.appendChild(ch);
   }
+  flourishName.innerHTML = '';
+  for (let i = 0; i < TO_NAME.length; i++) {
+    const ch = document.createElement('span');
+    ch.textContent = TO_NAME[i] === ' ' ? '\u00A0' : TO_NAME[i];
+    ch.style.animationDelay = (1.2 + i * 0.13) + 's';
+    flourishName.appendChild(ch);
+  }
   const spots = [[12,24],[82,28],[22,64],[76,70],[42,18],[58,80],[10,48],[88,52],[34,74],[68,22]];
   for (const [x, y] of spots) {
     const sp = document.createElement('span');
     sp.className = 'fspark';
-    sp.textContent = ['âœ¦', 'âœ§', 'â™¥'][Math.floor(x) % 3];
+    sp.textContent = ['\u2726', '\u2727', '\u2665'][Math.floor(x) % 3];
     sp.style.left = x + '%'; sp.style.top = y + '%';
     sp.style.fontSize = (11 + (x % 7)) + 'px';
     sp.style.animationDelay = (rand() * 1.6) + 's';
@@ -884,6 +911,7 @@ function restart() {
   flourish.classList.remove('show');
   flourish.setAttribute('aria-hidden', 'true');
   flourishWord.innerHTML = '';
+  flourishName.innerHTML = '';
   flourish.querySelectorAll('.fspark').forEach(e => e.remove());
   playBtn.textContent = '\u275A\u275A';
 }
