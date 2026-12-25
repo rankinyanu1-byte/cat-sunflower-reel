@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <title>A Sunflower for Anuja</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8C%BB%3C/text%3E%3C/svg%3E">
 <style>
@@ -61,6 +64,50 @@
   }
   #topBar .handle { display: flex; align-items: center; gap: 7px; }
   #topBar .dot { width: 7px; height: 7px; border-radius: 50%; background: #e4667c; box-shadow: 0 0 10px #e4667c; }
+
+  /* Always-visible dedication so Anuja's name is unmistakable from the first frame */
+  #dedication {
+    position: absolute;
+    top: max(46px, calc(env(safe-area-inset-top) + 34px));
+    left: 0;
+    right: 0;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    pointer-events: none;
+    text-align: center;
+  }
+  #dedication .to {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: 12px;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #f3c58f;
+    text-shadow: 0 0 10px rgba(243, 197, 143, 0.6);
+  }
+  #dedication .name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-style: italic;
+    font-size: clamp(36px, 10vw, 50px);
+    line-height: 1.08;
+    margin-top: 2px;
+    color: #fff2d8;
+    text-shadow: 0 0 14px rgba(247, 196, 108, 0.95), 0 0 40px rgba(228, 102, 124, 0.6), 0 2px 10px rgba(0, 0, 0, 0.95);
+    animation: nameGlow 3.2s ease-in-out infinite;
+  }
+  #dedication .heart {
+    margin-top: 2px;
+    font-size: 14px;
+    color: #ff7d93;
+    text-shadow: 0 0 14px rgba(255, 125, 147, 0.9);
+    letter-spacing: 0.25em;
+  }
+  @keyframes nameGlow {
+    0%, 100% { filter: brightness(1); }
+    50%      { filter: brightness(1.25) drop-shadow(0 0 10px rgba(255, 195, 115, 0.55)); }
+  }
   .iconBtn {
     pointer-events: auto;
     appearance: none;
@@ -109,10 +156,10 @@
   #caption {
     font-family: Georgia, "Times New Roman", serif;
     font-style: italic;
-    font-size: clamp(15px, 4.2vw, 21px);
+    font-size: clamp(17px, 4.8vw, 23px);
     line-height: 1.35;
-    color: #fff0d8;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 26px rgba(226, 120, 140, 0.35);
+    color: #fff4de;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.98), 0 0 24px rgba(247, 196, 108, 0.45);
     transition: opacity 0.45s ease, transform 0.45s ease;
     min-height: 2.7em;
   }
@@ -257,6 +304,12 @@
   <div id="topBar">
     <span class="handle"><span class="dot"></span> a little reel for Anuja</span>
     <button class="iconBtn" id="soundBtn" type="button" aria-label="Toggle gentle sound">&#9834;</button>
+  </div>
+
+  <div id="dedication" aria-label="Dedicated to Anuja">
+    <div class="to">a sunflower for</div>
+    <div class="name" id="dedicationName">Anuja</div>
+    <div class="heart">&#9829; &nbsp; &#9829; &nbsp; &#9829;</div>
   </div>
 
   <div id="rail">
@@ -785,6 +838,7 @@ clearBuffers();
 // 8. REEL TIMELINE & INTERACTION
 // ============================================================================
 const TO_NAME = 'Anuja';
+document.getElementById('dedicationName').textContent = TO_NAME;
 const DURATION = 16.4;
 const CAPTIONS = [
   [0.0,  'a little something is gathering...'],
@@ -891,11 +945,11 @@ function playFlourish() {
   }
 }
 
-function receiveSunflower() {
+function receiveSunflower(rewind = true) {
   if (received) return;
   received = true;
   paused = true;
-  t = 13.8;
+  if (rewind) t = 13.8;
   progressEl.style.width = '100%';
   chime([523.25, 659.25, 783.99, 1046.5, 1318.5], 0.06);
   playFlourish();
@@ -983,13 +1037,15 @@ addEventListener('keydown', e => {
 // 9. RENDER LOOP
 // ============================================================================
 function frameLoop(now) {
-  const dt = clamp((now - last) / 1000, 0, 0.5);
+  const dt = clamp((now - last) / 1000, 0, 2.0);
   last = now;
   if (playing && !paused && !received) {
     const prev = t;
     t += dt;
     chimeForTime(prev, t);
-    if (t >= DURATION) t = 0;
+    // The glowing "just for you, Anuja" ending always plays, even without a tap
+    if (t >= 14.9) receiveSunflower(false);
+    else if (t >= DURATION) t = 0;
   }
   updateCaption(t);
 
